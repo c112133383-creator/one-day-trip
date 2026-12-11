@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>THE KAOHSIUNG CHRONICLE | 高雄一日慢行手札</title>
+
+  <!-- Google Fonts: 英文 Cactus Classical Serif & 中文 Chiron GoRound TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&family=Chiron+GoRound+TC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind 莫蘭迪色系與字體配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            morandi: {
+              paper: '#F4F1EA',      // 溫潤報紙米白底色
+              card: '#EAE5DC',       // 卡片淺暖灰
+              ink: '#2E3130',        // 報紙深炭墨色
+              muted: '#6E7371',      // 莫蘭迪灰綠文字
+              sage: '#8C9A8E',       // 莫蘭迪鼠尾草綠
+              slate: '#7D8E95',      // 莫蘭迪霧霾藍
+              terracotta: '#B58374', // 莫蘭迪陶土粉棕
+              sand: '#C9B9A6',       // 莫蘭迪燕麥沙色
+              border: '#B8B2A6',     // 報紙分欄細線
+            }
+          },
+          fontFamily: {
+            editorial: ['"Cactus Classical Serif"', '"Chiron GoRound TC"', 'serif'],
+            sansRound: ['"Chiron GoRound TC"', '"Cactus Classical Serif"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 基礎報紙質感與防止手機版左右捲軸 */
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+      background-color: #F4F1EA;
+      color: #2E3130;
+      font-family: "Cactus Classical Serif", "Chiron GoRound TC", serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 細微紙張顆粒紋理 */
+    .paper-texture {
+      background-image: radial-gradient(rgba(46, 49, 48, 0.04) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    /* 報紙雙層經典框線 */
+    .newspaper-double-border {
+      border-top: 3px double #2E3130;
+      border-bottom: 1px solid #2E3130;
+    }
+
+    .newspaper-bottom-double {
+      border-bottom: 3px double #2E3130;
+    }
+
+    /* 英式報紙首字放大 Drop Cap */
+    .drop-cap::first-letter {
+      float: left;
+      font-size: 3.35rem;
+      line-height: 0.85;
+      padding-top: 4px;
+      padding-right: 10px;
+      padding-left: 2px;
+      font-weight: 700;
+      color: #2E3130;
+      font-family: "Cactus Classical Serif", "Chiron GoRound TC", serif;
+    }
+
+    /* 莫蘭迪照片藝術濾鏡微調（低飽和復古報刊感） */
+    .morandi-photo {
+      filter: saturate(0.82) contrast(0.96) sepia(0.08);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+    }
+    .article-card:hover .morandi-photo {
+      transform: scale(1.03);
+      filter: saturate(0.95) contrast(1.02) sepia(0.02);
+    }
+
+    /* FAQ 折疊平滑過渡 */
+    .faq-answer {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease-out;
+    }
+    .faq-item.open .faq-answer {
+      grid-template-rows: 1fr;
+    }
+    .faq-inner {
+      overflow: hidden;
+    }
+
+    /* 導覽列偏移修正，避免錨點被固定頂欄遮住 */
+    section[id], header[id] {
+      scroll-margin-top: 68px;
+    }
+  </style>
+</head>
+<body class="paper-texture selection:bg-morandi-sage selection:text-white">
+
+  <!-- =========================================================
+       1. 頂部固定導覽列 (Sticky Navigation Bar + 中英切換鈕)
+       ========================================================= -->
+  <nav class="sticky top-0 z-50 w-full bg-morandi-paper/95 backdrop-blur-sm border-b border-morandi-border transition-colors">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <!-- 報頭縮寫 Logo -->
+      <a href="#top" class="flex items-center gap-2 shrink-0 group">
+        <span class="w-2.5 h-2.5 rounded-full bg-morandi-terracotta inline-block"></span>
+        <span class="font-bold tracking-wider text-sm sm:text-base uppercase">
+          <span class="lang-zh">高雄慢行報</span>
+          <span class="lang-en hidden">THE KAOHSIUNG POST</span>
+        </span>
+      </a>
+
+      <!-- 平滑捲動導覽連結 -->
+      <div class="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-morandi-muted overflow-x-auto no-scrollbar py-1">
+        <a href="#itinerary" class="hover:text-morandi-ink whitespace-nowrap transition-colors">
+          <span class="lang-zh">一日行程</span>
+          <span class="lang-en hidden">Itinerary</span>
+        </a>
+        <a href="#directory" class="hover:text-morandi-ink whitespace-nowrap transition-colors">
+          <span class="lang-zh">景點美食住宿</span>
+          <span class="lang-en hidden">Directory</span>
+        </a>
+        <a href="#faq" class="hover:text-morandi-ink whitespace-nowrap transition-colors">
+          <span class="lang-zh">常見問答</span>
+          <span class="lang-en hidden">FAQ</span>
+        </a>
+      </div>
+
+      <!-- 中英文切換按鈕 -->
+      <button
+        id="langToggleBtn"
+        type="button"
+        aria-label="Switch Language"
+        class="shrink-0 px-3 py-1.5 text-xs font-bold tracking-widest border border-morandi-ink bg-morandi-card hover:bg-morandi-ink hover:text-morandi-paper transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
+      >
+        <span id="langBadge" class="inline-block w-1.5 h-1.5 rounded-full bg-morandi-sage"></span>
+        <span id="langBtnText">EN / 中文</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       2. 英式報紙報頭與首屏大標題 (Masthead & Hero Headline)
+       ========================================================= -->
+  <header id="top" class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-6">
+    <!-- 報紙頂部期數資訊欄 (Meta Bar) -->
+    <div class="flex flex-wrap items-center justify-between text-[11px] sm:text-xs tracking-widest uppercase text-morandi-muted pb-2 border-b border-morandi-border gap-y-1">
+      <span>VOL. XXIV — NO. 108</span>
+      <span class="italic font-normal text-morandi-ink">
+        <span class="lang-zh">「港風、夕照與老鹽埕的慢板樂章。」</span>
+        <span class="lang-en hidden">"Harbour Breeze, Amber Sunsets & Slow Yancheng."</span>
+      </span>
+      <span>KAOHSIUNG, TAIWAN • 26°C</span>
+    </div>
+
+    <!-- 主報頭大標題 (British Broadsheet Style Masthead) -->
+    <div class="py-5 sm:py-8 text-center newspaper-bottom-double relative">
+      <p class="text-xs sm:text-sm tracking-[0.25em] uppercase text-morandi-slate font-semibold mb-2">
+        <span class="lang-zh">台灣港都文化與風土生活特刊</span>
+        <span class="lang-en hidden">SOUTHERN TAIWAN CULTURE & TRAVEL DISPATCH</span>
+      </p>
+
+      <h1 class="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-morandi-ink leading-none">
+        <span class="lang-zh block">高雄港都慢行手札</span>
+        <span class="lang-en hidden block">The Kaohsiung Chronicle</span>
+      </h1>
+
+      <!-- 報紙數據摘要欄 (類似 The Blue Hour 參考圖的細格數據條) -->
+      <div class="mt-6 pt-3 border-t border-morandi-border grid grid-cols-2 sm:grid-cols-4 gap-3 text-left text-[11px] sm:text-xs">
+        <div class="border-l-2 border-morandi-sage pl-2.5">
+          <div class="uppercase tracking-wider text-morandi-muted">
+            <span class="lang-zh">▲ 推薦路線</span>
+            <span class="lang-en hidden">▲ ROUTE</span>
+          </div>
+          <div class="font-bold mt-0.5">
+            <span class="lang-zh">鹽埕 → 駁二 → 西子灣</span>
+            <span class="lang-en hidden">Yancheng → Pier-2 → Sizihwan</span>
+          </div>
+        </div>
+        <div class="border-l-2 border-morandi-slate pl-2.5">
+          <div class="uppercase tracking-wider text-morandi-muted">
+            <span class="lang-zh">▲ 最佳時段</span>
+            <span class="lang-en hidden">▲ GOLDEN HOUR</span>
+          </div>
+          <div class="font-bold mt-0.5">
+            <span class="lang-zh">16:45 海岸夕陽藍調</span>
+            <span class="lang-en hidden">16:45 Coastal Blue Hour</span>
+          </div>
+        </div>
+        <div class="border-l-2 border-morandi-terracotta pl-2.5">
+          <div class="uppercase tracking-wider text-morandi-muted">
+            <span class="lang-zh">▲ 在地味蕾</span>
+            <span class="lang-en hidden">▲ LOCAL FLAVOUR</span>
+          </div>
+          <div class="font-bold mt-0.5">
+            <span class="lang-zh">米糕、煙燻鴨肉與紅茶牛乳</span>
+            <span class="lang-en hidden">Tube Rice, Smoked Duck & Milk Tea</span>
+          </div>
+        </div>
+        <div class="border-l-2 border-morandi-sand pl-2.5">
+          <div class="uppercase tracking-wider text-morandi-muted">
+            <span class="lang-zh">▲ 交通方式</span>
+            <span class="lang-en hidden">▲ TRANSIT</span>
+          </div>
+          <div class="font-bold mt-0.5">
+            <span class="lang-zh">高雄輕軌 + 橘線捷運</span>
+            <span class="lang-en hidden">KLRT Light Rail & Orange Line</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 首屏頭版主報導 (Lead Front-Page Story) -->
+    <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 pb-8 border-b border-morandi-border items-start">
+      <!-- 左側主視覺照片（西子灣海岸咖啡廳） -->
+      <div class="lg:col-span-7">
+        <figure class="border border-morandi-border p-2 bg-morandi-card/60">
+          <div class="overflow-hidden aspect-[16/10] bg-morandi-sand/30">
+            <img
+              src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"
+              alt="Kaohsiung Sizihwan Sunset Coast"
+              class="w-full h-full object-cover morandi-photo"
+            />
+          </div>
+          <figcaption class="mt-2 flex flex-wrap justify-between items-center text-[11px] text-morandi-muted italic px-1">
+            <span>
+              <span class="lang-zh">圖一：西子灣柴山海岸露台，黃昏時分海面染上莫蘭迪琥珀與灰藍。</span>
+              <span class="lang-en hidden">FIG. 1 — Coastal terrace at Sizihwan & Chaishan as the sea turns amber and slate at dusk.</span>
+            </span>
+            <span class="uppercase not-italic font-semibold text-morandi-ink">22°37'N 120°15'E</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- 右側頭版社論導讀 -->
+      <div class="lg:col-span-5 flex flex-col justify-between">
+        <div>
+          <span class="inline-block px-2 py-0.5 text-[11px] tracking-widest uppercase bg-morandi-sage/25 text-morandi-ink font-semibold mb-2">
+            <span class="lang-zh">頭版特稿 • EDITORIAL</span>
+            <span class="lang-en hidden">FRONT PAGE • EDITORIAL</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold leading-snug text-morandi-ink mb-3">
+            <span class="lang-zh">在海風與老市場之間，重讀高雄的溫柔節奏</span>
+            <span class="lang-en hidden">Between Sea Breeze and Old Markets: Reading Kaohsiung’s Gentle Rhythm</span>
+          </h2>
+          <p class="text-xs text-morandi-muted uppercase tracking-wider mb-3">
+            <span class="lang-zh">文／港都漫遊編輯室 • 閱讀時間 4 分鐘</span>
+            <span class="lang-en hidden">BY THE HARBOUR DESK • 4 MIN READ</span>
+          </p>
+          <p class="drop-cap text-sm sm:text-base leading-relaxed text-morandi-ink/90 mb-4">
+            <span class="lang-zh">不同於北台灣的急促步伐，高雄的美藏在午後四點的海岸光影、鹽埕老街一甲子的煙燻香氣，以及駁二倉庫群裡吹來的鹹濕海風。無論你是第一次造訪的外國旅人，或想重新認識家鄉的台灣朋友，這份一日慢行報將帶你從早茶一路漫步至大港夜色。</span>
+            <span class="lang-en hidden">Unlike the brisk tempo of northern Taiwan, Kaohsiung’s charm unfolds in the 4 PM coastal light, sixty-year-old smokehouse aromas in Yancheng, and salty harbour breezes drifting across Pier-2’s warehouses. Whether you are visiting from abroad or rediscovering your homeland, this one-day dispatch guides you from morning milk tea to harbour twilight.</span>
+          </p>
+        </div>
+
+        <div class="pt-3 border-t border-morandi-border flex flex-wrap gap-3">
+          <a href="#directory" class="px-4 py-2 text-xs sm:text-sm font-bold tracking-wider uppercase bg-morandi-ink text-morandi-paper hover:bg-morandi-slate transition-colors">
+            <span class="lang-zh">探索精選名錄 →</span>
+            <span class="lang-en hidden">Explore Curated Picks →</span>
+          </a>
+          <a href="#itinerary" class="px-4 py-2 text-xs sm:text-sm font-bold tracking-wider uppercase border border-morandi-ink text-morandi-ink hover:bg-morandi-card transition-colors">
+            <span class="lang-zh">查看一日時間軸</span>
+            <span class="lang-en hidden">View Day Timeline</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       3. 高雄一日遊報紙時間軸 (One-Day Editorial Itinerary)
+       ========================================================= -->
+  <section id="itinerary" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 border-b border-morandi-border">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-2 border-b-2 border-morandi-ink">
+      <div>
+        <span class="text-xs tracking-[0.2em] uppercase text-morandi-terracotta font-bold">
+          <span class="lang-zh">SECTION I • 散步時間軸</span>
+          <span class="lang-en hidden">SECTION I • CHRONOLOGICAL DISPATCH</span>
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-1">
+          <span class="lang-zh">高雄一日慢行時刻表</span>
+          <span class="lang-en hidden">A Day in Kaohsiung: Hour by Hour</span>
+        </h2>
+      </div>
+      <p class="text-xs text-morandi-muted mt-2 sm:mt-0 italic">
+        <span class="lang-zh">沿著輕軌與捷運橘線，不趕路的海岸文化散步</span>
+        <span class="lang-en hidden">An unhurried coastal & heritage walk along the Light Rail & Orange Line</span>
+      </p>
+    </div>
+
+    <!-- 四欄報紙專欄式時間軸 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 border border-morandi-border bg-morandi-paper">
+      <!-- 時段 1 -->
+      <div class="p-5 border-b sm:border-b-0 sm:border-r border-morandi-border flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-morandi-slate mb-2">
+            <span>09:30 AM</span>
+            <span>MORNING</span>
+          </div>
+          <h3 class="text-lg font-bold mb-2">
+            <span class="lang-zh">老江紅茶牛奶與鹽埕早市</span>
+            <span class="lang-en hidden">Lao Chiang Milk Tea & Yancheng Market</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed">
+            <span class="lang-zh">以創立於 1953 年的炭香紅茶牛奶配火腿蛋吐司揭開序幕，隨後走進鹽埕第一公有零售市場，感受木造攤位與文青小店並存的老派浪漫。</span>
+            <span class="lang-en hidden">Begin with 1953 charcoal-roasted black milk tea and ham-egg toast, then wander into Yancheng First Public Market where vintage wooden stalls meet indie cafés.</span>
+          </p>
+        </div>
+        <div class="mt-4 pt-2 border-t border-dashed border-morandi-border text-[11px] text-morandi-muted">
+          <span class="lang-zh">捷運鹽埕埔站 2 號出口步行 3 分鐘</span>
+          <span class="lang-en hidden">3-min walk from MRT Yanchengpu Exit 2</span>
+        </div>
+      </div>
+
+      <!-- 時段 2 -->
+      <div class="p-5 border-b lg:border-b-0 lg:border-r border-morandi-border flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-morandi-terracotta mb-2">
+            <span>12:30 PM</span>
+            <span>NOON</span>
+          </div>
+          <h3 class="text-lg font-bold mb-2">
+            <span class="lang-zh">北港蔡三代筒仔米糕與鴨肉珍</span>
+            <span class="lang-en hidden">Beigang Cai Rice Tube & Duck Zhen</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed">
+            <span class="lang-zh">午餐在鹽埕老字號之間巡禮：蒸蛋湯搭配淋上肉燥的筒仔米糕，或來一碗煙燻香氣十足的鴨肉飯與下水湯，體驗最道地的港都庶民饗宴。</span>
+            <span class="lang-en hidden">Savour Yancheng’s culinary legends: steamed egg soup paired with braised pork sticky rice, or fragrant smoked duck rice and giblet soup.</span>
+          </p>
+        </div>
+        <div class="mt-4 pt-2 border-t border-dashed border-morandi-border text-[11px] text-morandi-muted">
+          <span class="lang-zh">鹽埕區河西路與五福四路周邊</span>
+          <span class="lang-en hidden">Hexi Rd. & Wufu 4th Rd., Yancheng</span>
+        </div>
+      </div>
+
+      <!-- 時段 3 -->
+      <div class="p-5 border-b sm:border-b-0 sm:border-r border-morandi-border flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-morandi-sage mb-2">
+            <span>15:00 PM</span>
+            <span>AFTERNOON</span>
+          </div>
+          <h3 class="text-lg font-bold mb-2">
+            <span class="lang-zh">駁二藝術特區與大港橋旋轉</span>
+            <span class="lang-en hidden">Pier-2 Art Center & Great Harbour Bridge</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed">
+            <span class="lang-zh">午後三點整準時觀看白色純白大港橋水平旋轉開合，接著在駁二倉庫群與高挑書牆咖啡館閱讀小憩，享受港邊藝文氛圍。</span>
+            <span class="lang-en hidden">Watch the pure-white Great Harbour Bridge rotate horizontally at 3 PM sharp, then browse Pier-2’s warehouses and lofty library-style cafés.</span>
+          </p>
+        </div>
+        <div class="mt-4 pt-2 border-t border-dashed border-morandi-border text-[11px] text-morandi-muted">
+          <span class="lang-zh">輕軌駁二大義站 (C12) 出站即達</span>
+          <span class="lang-en hidden">Direct access via KLRT Pier-2 Dayi (C12)</span>
+        </div>
+      </div>
+
+      <!-- 時段 4 -->
+      <div class="p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-morandi-ink mb-2">
+            <span>17:00 PM</span>
+            <span>TWILIGHT</span>
+          </div>
+          <h3 class="text-lg font-bold mb-2">
+            <span class="lang-zh">西子灣柴山海景夕陽與港灣夜宿</span>
+            <span class="lang-en hidden">Sizihwan Sea Cliff Sunset & Harbour Stay</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed">
+            <span class="lang-zh">傍晚前往柴山海岸秘境咖啡座，看落日沉入台灣海峽；入夜後下榻港景設計旅店，在海浪與船笛聲中結束完美的一日。</span>
+            <span class="lang-en hidden">Head to a cliffside café in Chaishan to watch the sun melt into the Taiwan Strait, before checking into a design harbour hotel for the night.</span>
+          </p>
+        </div>
+        <div class="mt-4 pt-2 border-t border-dashed border-morandi-border text-[11px] text-morandi-muted">
+          <span class="lang-zh">捷運哈瑪星站轉乘公車或計程車</span>
+          <span class="lang-en hidden">Bus or short taxi ride from MRT Hamasen</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. 景點、美食與住宿精選名錄（附分類篩選鈕 + 真實照片）
+       ========================================================= -->
+  <section id="directory" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 border-b border-morandi-border">
+    <!-- 區塊標題與分類篩選按鈕列 -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-3 border-b-2 border-morandi-ink">
+      <div>
+        <span class="text-xs tracking-[0.2em] uppercase text-morandi-slate font-bold">
+          <span class="lang-zh">SECTION II • 編輯部嚴選名錄</span>
+          <span class="lang-en hidden">SECTION II • CURATED DIRECTORY</span>
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-1">
+          <span class="lang-zh">高雄必訪景點、在地美食與設計旅宿</span>
+          <span class="lang-en hidden">Landmarks, Local Gastronomy & Boutique Stays</span>
+        </h2>
+      </div>
+
+      <!-- 分類篩選鈕 (Filter Buttons) -->
+      <div role="tablist" aria-label="Category Filter" class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          data-filter="all"
+          class="filter-btn active px-3.5 py-1.5 text-xs font-bold tracking-wider uppercase border border-morandi-ink bg-morandi-ink text-morandi-paper transition-all cursor-pointer"
+        >
+          <span class="lang-zh">全部報導 (9)</span>
+          <span class="lang-en hidden">All Picks (9)</span>
+        </button>
+        <button
+          type="button"
+          data-filter="attraction"
+          class="filter-btn px-3.5 py-1.5 text-xs font-bold tracking-wider uppercase border border-morandi-border bg-morandi-card/60 text-morandi-ink hover:border-morandi-ink transition-all cursor-pointer"
+        >
+          <span class="lang-zh">景點 Spot (4)</span>
+          <span class="lang-en hidden">Spots (4)</span>
+        </button>
+        <button
+          type="button"
+          data-filter="food"
+          class="filter-btn px-3.5 py-1.5 text-xs font-bold tracking-wider uppercase border border-morandi-border bg-morandi-card/60 text-morandi-ink hover:border-morandi-ink transition-all cursor-pointer"
+        >
+          <span class="lang-zh">美食 Food (3)</span>
+          <span class="lang-en hidden">Food (3)</span>
+        </button>
+        <button
+          type="button"
+          data-filter="stay"
+          class="filter-btn px-3.5 py-1.5 text-xs font-bold tracking-wider uppercase border border-morandi-border bg-morandi-card/60 text-morandi-ink hover:border-morandi-ink transition-all cursor-pointer"
+        >
+          <span class="lang-zh">住宿 Stay (2)</span>
+          <span class="lang-en hidden">Stays (2)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 報紙多欄卡片網格 -->
+    <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- 卡片 1：景點 - 西子灣與柴山海景咖啡 -->
+      <article data-category="attraction" class="article-card border border-morandi-border bg-morandi-paper p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-morandi-muted mb-2 pb-1.5 border-b border-morandi-border">
+            <span class="font-bold text-morandi-slate">
+              <span class="lang-zh">景點 • 西子灣 / 鼓山</span>
+              <span class="lang-en hidden">ATTRACTION • SIZIHWAN</span>
+            </span>
+            <span>NO. 01</span>
+          </div>
+          <div class="overflow-hidden aspect-[4/3] mb-3 border border-morandi-border/60 bg-morandi-card">
+            <img
+              src="https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80"
+              alt="Sizihwan Sunset Café"
+              loading="lazy"
+              class="w-full h-full object-cover morandi-photo"
+            />
+          </div>
+          <h3 class="text-xl font-bold mb-2 leading-snug">
+            <span class="lang-zh">西子灣柴山海岸・日落露台</span>
+            <span class="lang-en hidden">Sizihwan & Chaishan Cliffside Sunset</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed mb-4">
+            <span class="lang-zh">依山傍海的秘境海岸線，坐擁猶如濟州島般的礁岩海景。點一杯冰美式，看著貨輪緩緩駛過橘紅色的海平線，是高雄最浪漫的黃昏儀式。</span>
+            <span class="lang-en hidden">Tucked along rugged coral cliffs, this seaside stretch rivals Jeju’s coast. Sip an iced americano as cargo ships glide across a tangerine horizon.</span>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-dashed border-morandi-border flex items-center justify-between text-xs text-morandi-muted">
+          <span>
+            <span class="lang-zh">📍 鼓山區柴山大路</span>
+            <span class="lang-en hidden">📍 Chaishan Blvd, Gushan</span>
+          </span>
+          <span class="font-semibold text-morandi-ink">16:00–18:30</span>
+        </div>
+      </article>
+
+      <!-- 卡片 2：景點 - 高雄大港橋與駁二特區 -->
+      <article data-category="attraction" class="article-card border border-morandi-border bg-morandi-paper p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-morandi-muted mb-2 pb-1.5 border-b border-morandi-border">
+            <span class="font-bold text-morandi-slate">
+              <span class="lang-zh">景點 • 鹽埕 / 駁二</span>
+              <span class="lang-en hidden">ATTRACTION • PIER-2</span>
+            </span>
+            <span>NO. 02</span>
+          </div>
+          <div class="overflow-hidden aspect-[4/3] mb-3 border border-morandi-border/60 bg-morandi-card">
+            <img
+              src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=800&q=80"
+              alt="Great Harbour Bridge and Pier-2"
+              loading="lazy"
+              class="w-full h-full object-cover morandi-photo"
+            />
+          </div>
+          <h3 class="text-xl font-bold mb-2 leading-snug">
+            <span class="lang-zh">高雄大港橋與駁二藝術特區</span>
+            <span class="lang-en hidden">Great Harbour Bridge & Pier-2 Art Center</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed mb-4">
+            <span class="lang-zh">全台灣首座水平旋轉景觀橋，純白流線造型橫跨高雄港第三船渠。周邊舊港倉庫群匯聚設計選物、獨立書店與港邊餐酒館，越夜越迷人。</span>
+            <span class="lang-en hidden">Taiwan’s first horizontally rotating pedestrian bridge spans the harbour basin, linking historic brick warehouses filled with indie boutiques and waterfront bistros.</span>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-dashed border-morandi-border flex items-center justify-between text-xs text-morandi-muted">
+          <span>
+            <span class="lang-zh">📍 鹽埕區大勇路 1 號</span>
+            <span class="lang-en hidden">📍 No. 1 Dayong Rd, Yancheng</span>
+          </span>
+          <span class="font-semibold text-morandi-ink">
+            <span class="lang-zh">每日 15:00 旋轉</span>
+            <span class="lang-en hidden">Rotates 3 PM Daily</span>
+          </span>
+        </div>
+      </article>
+
+      <!-- 卡片 3：景點 - 鹽埕第一公有零售市場 -->
+      <article data-category="attraction" class="article-card border border-morandi-border bg-morandi-paper p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-morandi-muted mb-2 pb-1.5 border-b border-morandi-border">
+            <span class="font-bold text-morandi-slate">
+              <span class="lang-zh">景點 • 鹽埕老城區</span>
+              <span class="lang-en hidden">ATTRACTION • YANCHENG</span>
+            </span>
+            <span>NO. 03</span>
+          </div>
+          <div class="overflow-hidden aspect-[4/3] mb-3 border border-morandi-border/60 bg-morandi-card">
+            <img
+              src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80"
+              alt="Yancheng First Public Market"
+              loading="lazy"
+              class="w-full h-full object-cover morandi-photo"
+            />
+          </div>
+          <h3 class="text-xl font-bold mb-2 leading-snug">
+            <span class="lang-zh">鹽埕第一公有零售市場（文青市場）</span>
+            <span class="lang-en hidden">Yancheng First Public Market</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed mb-4">
+            <span class="lang-zh">歷經空間改造的七十年老市場，保留傳統木桁架屋頂與暖黃燈光。白天有傳統肉圓與山粉圓，傍晚則搖身變為手工甜點、精釀與小酒館聚落。</span>
+            <span class="lang-en hidden">A revitalised 70-year-old market preserving timber trusses under warm lights—serving traditional snacks by day and artisan desserts & craft drinks by dusk.</span>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-dashed border-morandi-border flex items-center justify-between text-xs text-morandi-muted">
+          <span>
+            <span class="lang-zh">📍 鹽埕區瀨南街 141-7 號</span>
+            <span class="lang-en hidden">📍 Ln. 141, Lainan St, Yancheng</span>
+          </span>
+          <span class="font-semibold text-morandi-ink">08:00–21:00</span>
+        </div>
+      </article>
+
+      <!-- 卡片 4：景點 - 高雄鹽埕星空書牆咖啡館 -->
+      <article data-category="attraction" class="article-card border border-morandi-border bg-morandi-paper p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-morandi-muted mb-2 pb-1.5 border-b border-morandi-border">
+            <span class="font-bold text-morandi-slate">
+              <span class="lang-zh">景點 • 鹽埕建築美學</span>
+              <span class="lang-en hidden">ATTRACTION • ARCHITECTURE</span>
+            </span>
+            <span>NO. 04</span>
+          </div>
+          <div class="overflow-hidden aspect-[4/3] mb-3 border border-morandi-border/60 bg-morandi-card">
+            <img
+              src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80"
+              alt="Kaohsiung Sky Library Café"
+              loading="lazy"
+              class="w-full h-full object-cover morandi-photo"
+            />
+          </div>
+          <h3 class="text-xl font-bold mb-2 leading-snug">
+            <span class="lang-zh">鹽埕挑高星空書牆咖啡廳</span>
+            <span class="lang-en hidden">Yancheng Atrium Library Café</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed mb-4">
+            <span class="lang-zh">被旅人譽為「高雄星空圖書館」的複合式閱讀咖啡空間，整面溫潤木質書牆與自然天光交織，是午後避暑、靜心翻閱雜誌的最佳角落。</span>
+            <span class="lang-en hidden">Nicknamed Kaohsiung’s “Starry Library Café,” this sunlit atrium features towering timber bookshelves—an ideal refuge for afternoon coffee and quiet reading.</span>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-dashed border-morandi-border flex items-center justify-between text-xs text-morandi-muted">
+          <span>
+            <span class="lang-zh">📍 鹽埕區五福四路周邊</span>
+            <span class="lang-en hidden">📍 Near Wufu 4th Rd, Yancheng</span>
+          </span>
+          <span class="font-semibold text-morandi-ink">10:00–19:00</span>
+        </div>
+      </article>
+
+      <!-- 卡片 5：美食 - 北港蔡三代筒仔米糕 -->
+      <article data-category="food" class="article-card border border-morandi-border bg-morandi-paper p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-morandi-muted mb-2 pb-1.5 border-b border-morandi-border">
+            <span class="font-bold text-morandi-terracotta">
+              <span class="lang-zh">美食 • 鹽埕古早味</span>
+              <span class="lang-en hidden">GASTRONOMY • HERITAGE</span>
+            </span>
+            <span>NO. 05</span>
+          </div>
+          <div class="overflow-hidden aspect-[4/3] mb-3 border border-morandi-border/60 bg-morandi-card">
+            <img
+              src="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=800&q=80"
+              alt="Beigang Cai Tube Rice Pudding"
+              loading="lazy"
+              class="w-full h-full object-cover morandi-photo"
+            />
+          </div>
+          <h3 class="text-xl font-bold mb-2 leading-snug">
+            <span class="lang-zh">北港蔡三代筒仔米糕</span>
+            <span class="lang-en hidden">Beigang Cai 3rd-Gen Tube Rice</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed mb-4">
+            <span class="lang-zh">愛河畔傳承三代的人氣老店。糯米蒸得粒粒分明、淋上鹹甜肉燥與嫩薑片，必點一碗清甜鮮美的「蒸蛋湯」，是在地人從小吃到大的經典組合。</span>
+            <span class="lang-en hidden">A third-generation institution by the Love River. Savoury braised pork over steamed glutinous rice, paired with their signature silky steamed-egg broth.</span>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-dashed border-morandi-border flex items-center justify-between text-xs text-morandi-muted">
+          <span>
+            <span class="lang-zh">📍 鹽埕區河西路 167 號</span>
+            <span class="lang-en hidden">📍 No. 167 Hexi Rd, Yancheng</span>
+          </span>
+          <span class="font-semibold text-morandi-ink">13:30–21:30</span>
+        </div>
+      </article>
+
+      <!-- 卡片 6：美食 - 鴨肉珍（鹽埕65年老店） -->
+      <article data-category="food" class="article-card border border-morandi-border bg-morandi-paper p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-morandi-muted mb-2 pb-1.5 border-b border-morandi-border">
+            <span class="font-bold text-morandi-terracotta">
+              <span class="lang-zh">美食 • 必比登推介</span>
+              <span class="lang-en hidden">GASTRONOMY • BIB GOURMAND</span>
+            </span>
+            <span>NO. 06</span>
+          </div>
+          <div class="overflow-hidden aspect-[4/3] mb-3 border border-morandi-border/60 bg-morandi-card">
+            <img
+              src="https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=800&q=80"
+              alt="Duck Zhen Smoked Duck Rice"
+              loading="lazy"
+              class="w-full h-full object-cover morandi-photo"
+            />
+          </div>
+          <h3 class="text-xl font-bold mb-2 leading-snug">
+            <span class="lang-zh">鴨肉珍（鹽埕六十五年老店）</span>
+            <span class="lang-en hidden">Duck Zhen (65-Year Smokehouse)</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed mb-4">
+            <span class="lang-zh">榮獲米其林必比登推介的鹽埕傳奇。招牌鴨肉飯將濃郁肉燥與軟嫩煙燻鴨肉片完美融合，再切一盤鴨肉切盤沾甜辣醬，令人回味無窮。</span>
+            <span class="lang-en hidden">Michelin Bib Gourmand honouree. Tender smoked duck slices laid over rich braised pork rice, served alongside sweet-chilli dipping sauce.</span>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-dashed border-morandi-border flex items-center justify-between text-xs text-morandi-muted">
+          <span>
+            <span class="lang-zh">📍 鹽埕區五福四路 258 號</span>
+            <span class="lang-en hidden">📍 No. 258 Wufu 4th Rd, Yancheng</span>
+          </span>
+          <span class="font-semibold text-morandi-ink">10:00–20:20</span>
+        </div>
+      </article>
+
+      <!-- 卡片 7：美食 - 老江紅茶牛奶 -->
+      <article data-category="food" class="article-card border border-morandi-border bg-morandi-paper p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-morandi-muted mb-2 pb-1.5 border-b border-morandi-border">
+            <span class="font-bold text-morandi-terracotta">
+              <span class="lang-zh">美食 • 1953 經典飲品</span>
+              <span class="lang-en hidden">GASTRONOMY • SINCE 1953</span>
+            </span>
+            <span>NO. 07</span>
+          </div>
+          <div class="overflow-hidden aspect-[4/3] mb-3 border border-morandi-border/60 bg-morandi-card">
+            <img
+              src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80"
+              alt="Lao Chiang Black Milk Tea"
+              loading="lazy"
+              class="w-full h-full object-cover morandi-photo"
+            />
+          </div>
+          <h3 class="text-xl font-bold mb-2 leading-snug">
+            <span class="lang-zh">老江紅茶牛奶・炭焙古早味</span>
+            <span class="lang-en hidden">Lao Chiang Charcoal Black Milk Tea</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed mb-4">
+            <span class="lang-zh">創立於 1953 年的高雄飲品代表，獨特古法冰鎮紅茶帶有淡淡決明子與炭焙香氣，調和整瓶鮮乳，搭配奶油現烤吐司是高雄人的共同記憶。</span>
+            <span class="lang-en hidden">Established in 1953, Lao Chiang’s signature chilled black tea carries subtle roasted notes blended with fresh milk—best enjoyed with buttered toast.</span>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-dashed border-morandi-border flex items-center justify-between text-xs text-morandi-muted">
+          <span>
+            <span class="lang-zh">📍 鹽埕區大公路 43 號（多分店）</span>
+            <span class="lang-en hidden">📍 No. 43 Dagong Rd (Multiple)</span>
+          </span>
+          <span class="font-semibold text-morandi-ink">06:30–00:00</span>
+        </div>
+      </article>
+
+      <!-- 卡片 8：住宿 - 駁二港灣設計旅店 -->
+      <article data-category="stay" class="article-card border border-morandi-border bg-morandi-paper p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-morandi-muted mb-2 pb-1.5 border-b border-morandi-border">
+            <span class="font-bold text-morandi-sage">
+              <span class="lang-zh">住宿 • 港景設計旅店</span>
+              <span class="lang-en hidden">STAY • HARBOUR DESIGN</span>
+            </span>
+            <span>NO. 08</span>
+          </div>
+          <div class="overflow-hidden aspect-[4/3] mb-3 border border-morandi-border/60 bg-morandi-card">
+            <img
+              src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80"
+              alt="Harbour View Boutique Hotel"
+              loading="lazy"
+              class="w-full h-full object-cover morandi-photo"
+            />
+          </div>
+          <h3 class="text-xl font-bold mb-2 leading-snug">
+            <span class="lang-zh">棧貳庫港灣行旅・海風露台房</span>
+            <span class="lang-en hidden">Harbourfront Warehouse Boutique Stay</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed mb-4">
+            <span class="lang-zh">緊鄰駁二藝術特區與大港橋，房內大面落地窗直望高雄港郵輪與夕陽。紅磚工業結構融合莫蘭迪暖灰軟裝，步行即可搭渡輪前往旗津。</span>
+            <span class="lang-en hidden">Steps from Pier-2 and the Great Harbour Bridge, featuring floor-to-ceiling harbour views, warm Morandi interiors, and instant access to the Cijin ferry.</span>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-dashed border-morandi-border flex items-center justify-between text-xs text-morandi-muted">
+          <span>
+            <span class="lang-zh">📍 鼓山區蓬萊路港區</span>
+            <span class="lang-en hidden">📍 Penglai Rd, Gushan Harbour</span>
+          </span>
+          <span class="font-semibold text-morandi-ink">NT$ 3,600+ / Night</span>
+        </div>
+      </article>
+
+      <!-- 卡片 9：住宿 - 鹽埕昭和復古精品旅宿 -->
+      <article data-category="stay" class="article-card border border-morandi-border bg-morandi-paper p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-morandi-muted mb-2 pb-1.5 border-b border-morandi-border">
+            <span class="font-bold text-morandi-sage">
+              <span class="lang-zh">住宿 • 鹽埕文藝旅宿</span>
+              <span class="lang-en hidden">STAY • HERITAGE BOUTIQUE</span>
+            </span>
+            <span>NO. 09</span>
+          </div>
+          <div class="overflow-hidden aspect-[4/3] mb-3 border border-morandi-border/60 bg-morandi-card">
+            <img
+              src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80"
+              alt="Yancheng Heritage Boutique Hotel"
+              loading="lazy"
+              class="w-full h-full object-cover morandi-photo"
+            />
+          </div>
+          <h3 class="text-xl font-bold mb-2 leading-snug">
+            <span class="lang-zh">鹽埕老街洋樓・昭和昭和文藝宿</span>
+            <span class="lang-en hidden">Yancheng Showa Heritage Townhouse</span>
+          </h3>
+          <p class="text-sm text-morandi-ink/85 leading-relaxed mb-4">
+            <span class="lang-zh">由 1960 年代老銀行與洋樓改建，保留磨石子地板、木百葉窗與黑膠唱片角落。下樓即是鹽埕美食商圈，適合想深度體驗老高雄生活感的旅人。</span>
+            <span class="lang-en hidden">Restored from a 1960s townhouse with original terrazzo floors, wooden shutters, and a vinyl listening corner right in the heart of Yancheng’s food district.</span>
+          </p>
+        </div>
+        <div class="pt-2.5 border-t border-dashed border-morandi-border flex items-center justify-between text-xs text-morandi-muted">
+          <span>
+            <span class="lang-zh">📍 鹽埕區新樂街商圈</span>
+            <span class="lang-en hidden">📍 Xinle St, Yancheng District</span>
+          </span>
+          <span class="font-semibold text-morandi-ink">NT$ 2,800+ / Night</span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. 旅人常見問答 (3 題可展開 Accordion FAQ)
+       ========================================================= -->
+  <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+    <div class="text-center mb-8 pb-4 border-b-2 border-morandi-ink">
+      <span class="text-xs tracking-[0.25em] uppercase text-morandi-terracotta font-bold">
+        <span class="lang-zh">SECTION III • 讀者信箱與行前指南</span>
+        <span class="lang-en hidden">SECTION III • TRAVELLER’S INQUIRIES</span>
+      </span>
+      <h2 class="text-2xl sm:text-3xl font-bold mt-1">
+        <span class="lang-zh">高雄一日遊常見問答（FAQ）</span>
+        <span class="lang-en hidden">Frequently Asked Questions</span>
+      </h2>
+    </div>
+
+    <div class="divide-y divide-morandi-border border-y border-morandi-border">
+      <!-- FAQ 1 -->
+      <div class="faq-item open py-4">
+        <button
+          type="button"
+          class="faq-trigger w-full flex items-center justify-between text-left gap-4 py-1 cursor-pointer group"
+          aria-expanded="true"
+        >
+          <span class="text-base sm:text-lg font-bold group-hover:text-morandi-slate transition-colors">
+            <span class="lang-zh">Q1. 不開車的外國旅客或台灣人，如何串聯鹽埕、駁二與西子灣？</span>
+            <span class="lang-en hidden">Q1. How can car-free travellers easily connect Yancheng, Pier-2, and Sizihwan?</span>
+          </span>
+          <span class="faq-icon shrink-0 w-7 h-7 border border-morandi-ink flex items-center justify-center text-sm font-bold transition-transform duration-300">
+            −
+          </span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-inner">
+            <p class="pt-3 pb-1 text-sm sm:text-base text-morandi-ink/85 leading-relaxed">
+              <span class="lang-zh">高雄的大眾運輸非常適合無車慢遊！建議使用悠遊卡（EasyCard）、一卡通（iPASS）或 Apple Pay／信用卡感應搭乘「高雄捷運橘線（O1 哈瑪星站、O2 鹽埕埔站）」與「高雄環狀輕軌（C12 駁二大義站、C13 駁二蓬萊站）」。前往柴山海岸咖啡廳時，可於哈瑪星站轉乘 99 路公車或搭乘約 8 分鐘計程車即達。</span>
+              <span class="lang-en hidden">Kaohsiung is effortless without a car! Tap an EasyCard, iPASS, or contactless credit card on the MRT Orange Line (O1 Hamasen / O2 Yanchengpu) and the Circular Light Rail (C12 Pier-2 Dayi). For Chaishan’s cliffside cafés, take Bus 99 or an 8-minute taxi from Hamasen Station.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ 2 -->
+      <div class="faq-item py-4">
+        <button
+          type="button"
+          class="faq-trigger w-full flex items-center justify-between text-left gap-4 py-1 cursor-pointer group"
+          aria-expanded="false"
+        >
+          <span class="text-base sm:text-lg font-bold group-hover:text-morandi-slate transition-colors">
+            <span class="lang-zh">Q2. 什麼季節與時段最適合造訪高雄？西子灣夕陽幾點看最美？</span>
+            <span class="lang-en hidden">Q2. What is the best season to visit Kaohsiung, and when is the sunset at Sizihwan?</span>
+          </span>
+          <span class="faq-icon shrink-0 w-7 h-7 border border-morandi-ink flex items-center justify-center text-sm font-bold transition-transform duration-300">
+            +
+          </span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-inner">
+            <p class="pt-3 pb-1 text-sm sm:text-base text-morandi-ink/85 leading-relaxed">
+              <span class="lang-zh">每年 10 月至翌年 4 月是高雄最宜人的秋冬乾季，白日陽光和煦（約 22°C–27°C）、傍晚海風涼爽。秋冬日落時間大約落在 17:10 至 17:45 之間，建議 16:15 前抵達西子灣或柴山海岸咖啡座，就能完整捕捉從金黃晚霞到「藍調時刻（Blue Hour）」的漸層海色。</span>
+              <span class="lang-en hidden">October through April offers the most pleasant weather (22°C–27°C) with crisp, sunny skies and gentle sea breezes. Sunset in autumn/winter falls between 17:10 and 17:45—arrive by 16:15 to enjoy the full transition from golden hour to twilight blue hour.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ 3 -->
+      <div class="faq-item py-4">
+        <button
+          type="button"
+          class="faq-trigger w-full flex items-center justify-between text-left gap-4 py-1 cursor-pointer group"
+          aria-expanded="false"
+        >
+          <span class="text-base sm:text-lg font-bold group-hover:text-morandi-slate transition-colors">
+            <span class="lang-zh">Q3. 鹽埕老店美食需要提前訂位嗎？有什麼點餐小秘訣？</span>
+            <span class="lang-en hidden">Q3. Do traditional Yancheng eateries take reservations, and any ordering tips?</span>
+          </span>
+          <span class="faq-icon shrink-0 w-7 h-7 border border-morandi-ink flex items-center justify-center text-sm font-bold transition-transform duration-300">
+            +
+          </span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-inner">
+            <p class="pt-3 pb-1 text-sm sm:text-base text-morandi-ink/85 leading-relaxed">
+              <span class="lang-zh">北港蔡三代筒仔米糕、鴨肉珍與老江紅茶牛奶皆採現場排隊、翻桌速度很快，建議避開週末 12:00–13:00 尖峰時段，於 11:15 或 14:00 造訪最為悠閒。大部分老店僅收現金（新台幣），外國旅客可先於便利商店 ATM 提領少量現金，並放心使用手機翻譯或指圖點餐，店家都非常親切！</span>
+              <span class="lang-en hidden">Legends like Beigang Cai, Duck Zhen, and Lao Chiang operate on walk-ins with fast table turnover. Visit around 11:15 AM or 2:00 PM to skip peak queues. Most heritage stalls are cash-only (NTD), so withdraw cash at a nearby convenience store ATM beforehand—staff are warm and happy to help with photo menus.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       6. 英式報紙版權頁尾 (Newspaper Colophon Footer)
+       ========================================================= -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-12 border-t-4 border-double border-morandi-ink text-xs text-morandi-muted">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <p class="font-bold text-morandi-ink uppercase tracking-widest">
+          THE KAOHSIUNG CHRONICLE • 高雄港都慢行手札
+        </p>
+        <p class="mt-1">
+          <span class="lang-zh">獻給熱愛港風、老城故事與海邊日落的每一位旅人。</span>
+          <span class="lang-en hidden">Printed digitally for locals and global wanderers who love harbour breezes & sunsets.</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#top" class="underline hover:text-morandi-ink uppercase tracking-wider">
+          <span class="lang-zh">回到報頭 ↑</span>
+          <span class="lang-en hidden">Back to Top ↑</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       7. 互動腳本（中英雙語切換、分類篩選、FAQ 展開折疊）
+       ========================================================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // 1. 中英文雙語切換功能 (Language Switcher)
+        let currentLang = 'zh'; // 預設顯示繁體中文
+        const langToggleBtn = document.getElementById('langToggleBtn');
+        const langBtnText = document.getElementById('langBtnText');
+        const zhElements = document.querySelectorAll('.lang-zh');
+        const enElements = document.querySelectorAll('.lang-en');
+
+        function setLanguage(lang) {
+          currentLang = lang;
+          document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+
+          if (lang === 'zh') {
+            zhElements.forEach(el => el.classList.remove('hidden'));
+            enElements.forEach(el => el.classList.add('hidden'));
+            langBtnText.textContent = 'ENGLISH';
+          } else {
+            zhElements.forEach(el => el.classList.add('hidden'));
+            enElements.forEach(el => el.classList.remove('hidden'));
+            langBtnText.textContent = '繁體中文';
+          }
+        }
+
+        // 初始化按鈕文字
+        setLanguage('zh');
+
+        langToggleBtn.addEventListener('click', () => {
+          setLanguage(currentLang === 'zh' ? 'en' : 'zh');
+        });
+
+        // 2. 分類篩選按鈕功能 (Category Filter)
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const articleCards = document.querySelectorAll('.article-card');
+
+        filterBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const selectedFilter = btn.getAttribute('data-filter');
+
+            // 更新按鈕啟用樣式
+            filterBtns.forEach(b => {
+              b.classList.remove('bg-morandi-ink', 'text-morandi-paper', 'border-morandi-ink');
+              b.classList.add('bg-morandi-card/60', 'text-morandi-ink', 'border-morandi-border');
+            });
+            btn.classList.remove('bg-morandi-card/60', 'border-morandi-border');
+            btn.classList.add('bg-morandi-ink', 'text-morandi-paper', 'border-morandi-ink');
+
+            // 篩選卡片顯示
+            articleCards.forEach(card => {
+              const category = card.getAttribute('data-category');
+              if (selectedFilter === 'all' || category === selectedFilter) {
+                card.classList.remove('hidden');
+              } else {
+                card.classList.add('hidden');
+              }
+            });
+          });
+        });
+
+        // 3. FAQ 折疊展開手風琴 (Accordion FAQ)
+        const faqItems = document.querySelectorAll('.faq-item');
+
+        faqItems.forEach(item => {
+          const trigger = item.querySelector('.faq-trigger');
+          const icon = item.querySelector('.faq-icon');
+
+          trigger.addEventListener('click', () => {
+            const isOpen = item.classList.contains('open');
+
+            // 切換當前項目狀態
+            if (isOpen) {
+              item.classList.remove('open');
+              trigger.setAttribute('aria-expanded', 'false');
+              icon.textContent = '+';
+            } else {
+              item.classList.add('open');
+              trigger.setAttribute('aria-expanded', 'true');
+              icon.textContent = '−';
+            }
+          });
+        });
+      } catch (error) {
+        console.error('Initialization error:', error);
+      }
+    });
+  </script>
+</body>
+</html>
